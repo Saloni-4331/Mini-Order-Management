@@ -1,0 +1,163 @@
+openapi: 3.0.3
+info:
+  title: Mini Order Management API
+  version: 1.0.0
+  description: REST API for authentication, products, and orders.
+servers:
+  - url: http://127.0.0.1:8000/api
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+  schemas:
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        price: { type: number, format: float }
+        stock: { type: integer }
+    OrderItem:
+      type: object
+      properties:
+        product_id: { type: integer }
+        quantity: { type: integer }
+    RegisterRequest:
+      type: object
+      required: [name, email, password, password_confirmation]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        password_confirmation: { type: string }
+paths:
+  /auth/register:
+    post:
+      summary: Register user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registered successfully
+  /auth/login:
+    post:
+      summary: Login user
+      responses:
+        '200':
+          description: Login successful
+  /auth/logout:
+    post:
+      summary: Logout user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out
+  /products:
+    get:
+      summary: List products
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: name
+          schema: { type: string }
+        - in: query
+          name: min_price
+          schema: { type: number }
+        - in: query
+          name: max_price
+          schema: { type: number }
+      responses:
+        '200':
+          description: Products list
+    post:
+      summary: Create product
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Product created
+  /products/{id}:
+    get:
+      summary: Get product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Product details
+    put:
+      summary: Update product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Product updated
+    delete:
+      summary: Delete product
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Product deleted
+  /orders:
+    get:
+      summary: List current user orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Orders list
+    post:
+      summary: Place order
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/OrderItem'
+      responses:
+        '201':
+          description: Order created
+  /orders/{id}:
+    get:
+      summary: Get order details
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Order details
